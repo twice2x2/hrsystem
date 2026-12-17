@@ -1,0 +1,27 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+windows:
+runs-on: windows-latest
+steps:
+- uses: actions/checkout@v4
+- uses: jurplel/install-qt-action@v4
+with:
+version: ‘6.8.3’
+arch: win64_mingw
+tools: tools_mingw1310
+- name: Build
+shell: pwsh
+run: |
+$env:PATH = «$env:IQTA_TOOLS\mingw1310_64\bin;$env:PATH»
+Expand-Archive source.zip -DestinationPath src
+cd src
+qmake HRSystem.pro «CONFIG+=release»
+mingw32-make release
+mkdir ..\out
+copy release\HRSystem.exe ..\out\
+windeployqt —compiler-runtime ..\out\HRSystem.exe
+- uses: actions/upload-artifact@v4
+with:
+name: HRSystem
+path: out
